@@ -15,6 +15,15 @@ PREDICTION = (
     "joke all along and deletes the punchline."
 )
 
+# The bounty gates the line at 1-200 chars; enforce it here so a future
+# edit to the wording fails loudly instead of submitting an invalid line.
+assert 1 <= len(PREDICTION) <= 200, "prediction must be 1-200 chars"
+
+
+def line() -> str:
+    """The prediction line exactly as it will be judged."""
+    return PREDICTION
+
 
 def entry_path() -> Path:
     """Where the prediction line is written.
@@ -35,14 +44,14 @@ def publish(path: Path | None = None) -> Path:
     """Write the prediction line (plus trailing newline) to disk."""
     target = path if path is not None else entry_path()
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(PREDICTION + "\n", encoding="utf-8")
+    target.write_text(line() + "\n", encoding="utf-8")
     os.chmod(target, 0o644)
     return target
 
 
 def main() -> int:
     target = publish()
-    print(PREDICTION)
+    print(line())
     print(f"Wrote prediction to {target}")
     return 0
 
